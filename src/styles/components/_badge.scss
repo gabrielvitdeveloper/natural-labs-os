@@ -1,0 +1,115 @@
+
+// ==================================================
+// NATURAL LABS OS
+// UI Components — Badge
+// ==================================================
+
+.badge {
+  --badge-background: var(--color-surface-hover);
+  --badge-text: var(--color-text-secondary);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+
+  max-width: 100%;
+
+  padding: var(--space-1) var(--space-3);
+
+  background-color: var(--badge-background);
+  color: var(--badge-text);
+
+  border-radius: var(--radius-full);
+
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
+
+  white-space: nowrap;
+  vertical-align: middle;
+
+  // ------------------------------------------------
+  // Semantic variants
+  // ------------------------------------------------
+
+  &--neutral {
+    --badge-background: var(--color-surface-hover);
+    --badge-text: var(--color-text-secondary);
+  }
+
+  &--primary {
+    --badge-background: var(--brand-primary);
+    --badge-text: #ffffff;
+  }
+
+  &--accent {
+    --badge-background: var(--color-action);
+    --badge-text: var(--color-action-text);
+  }
+
+  &--success {
+    --badge-background: var(--color-success-soft);
+    --badge-text: var(--color-success);
+  }
+
+  &--warning {
+    --badge-background: var(--color-warning-soft);
+    --badge-text: var(--color-warning);
+  }
+
+  &--danger {
+    --badge-background: var(--color-danger-soft);
+    --badge-text: var(--color-danger);
+  }
+
+  &--info {
+    --badge-background: var(--color-info-soft);
+    --badge-text: var(--color-info);
+  }
+
+  // ------------------------------------------------
+  // Sizes
+  // ------------------------------------------------
+
+  &--sm {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-xs);
+  }
+
+  &--md {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-size-sm);
+  }
+
+  // ------------------------------------------------
+  // Elements
+  // ------------------------------------------------
+
+  &__dot {
+    display: inline-block;
+    flex-shrink: 0;
+
+    width: 6px;
+    height: 6px;
+
+    background-color: currentColor;
+
+    border-radius: var(--radius-full);
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  &__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

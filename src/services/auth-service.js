@@ -1,0 +1,329 @@
+
+/**
+ * Natural Labs OS
+ * SERVICES — Authentication Service
+ *
+ * Centralized authentication and session management.
+ */
+
+import {
+  browserLocalPersistence,
+  setPersistence,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut as firebaseSignOut,
+} from 'firebase/auth';
+
+import {
+  firebaseService,
+} from './firebase-service.js';
+
+import {
+  AUTH_STATES,
+  normalizeIdentifier,
+} from '../config/auth-config.js';
+
+// --------------------------------------------------
+// Authentication Service
+// --------------------------------------------------
+
+class AuthService {
+  #auth = null;
+  #state = AUTH_STATES.INITIALIZING;
+  #user = null;
+
+  #initialized = false;
+  #initializationPromise = null;
+  #unsubscribeAuth = null;
+
+  #subscribers = new Set();
+  #busy = false;
+
+  // ------------------------------------------------
+  // Initialization
+  // ------------------------------------------------
+
+  /**
+   * Initializes Authentication once.
+   */
+
+  init() {
+    if (this.#initializationPromise) {
+      return this.#initializationPromise;
+    }
+
+    this.#initializationPromise =
+      this.#initialize();
+
+    return this.#initializationPromise;
+  }
+
+  async #initialize() {
+    try {
+      this.#auth = firebaseService.getAuth();
+
+      await setPersistence(
+        this.#auth,
+        browserLocalPersistence
+      );
+
+      await new Promise((resolve) => {
+        this.#unsubscribeAuth =
+          onAuthStateChanged(
+            this.#auth,
+            (user) => {
+              this.#initialized = true;
+
+              this.#updateUser(user);
+
+              resolve();
+            }
+          );
+      });
+
+      console.info(
+        '[Natural Labs OS] Authentication Service initialized.'
+      );
+
+      return this;
+
+    } catch (error) {
+      this.#initialized = false;
+
+      this.#state = AUTH_STATES.ERROR;
+
+      this.#notifySubscribers();
+
+      throw error;
+    }
+  }
+
+  // ------------------------------------------------
+  // Sign in
+  // ------------------------------------------------
+
+  /**
+   * Authenticates an existing Firebase account.
+   */
+
+  async signIn(identifier, password) {
+    this.#assertInitialized();
+
+    if (this.#busy) {
+      throw new Error(
+        'auth/operation-in-progress'
+      );
+    }
+
+    if (this.#auth.currentUser) {
+      throw new Error(
+        'auth/already-authenticated'
+      );
+    }
+
+    const normalized =
+      normalizeIdentifier(identifier);
+
+    if (
+      typeof password !== 'string' ||
+      password.length === 0
+    ) {
+      throw new Error(
+        'auth/missing-password'
+      );
+    }
+
+    this.#busy = true;
+    this.#notifySubscribers();
+
+    try {
+      const credential =
+        await signInWithEmailAndPassword(
+          this.#auth,
+          normalized.email,
+          password
+        );
+
+      return credential.user.uid;
+
+    } finally {
+      this.#busy = false;
+      this.#notifySubscribers();
+    }
+  }
+
+  // ------------------------------------------------
+  // Sign out
+  // ------------------------------------------------
+
+  /**
+   * Terminates the current local session.
+   */
+
+  async signOut() {
+    this.#assertInitialized();
+
+    if (this.#busy) {
+      throw new Error(
+        'auth/operation-in-progress'
+      );
+    }
+
+    this.#busy = true;
+    this.#notifySubscribers();
+
+    try {
+      await firebaseSignOut(this.#auth);
+
+    } finally {
+      this.#busy = false;
+      this.#notifySubscribers();
+    }
+  }
+
+  // ------------------------------------------------
+  // Authentication information
+  // ------------------------------------------------
+
+  isInitialized() {
+    return this.#initialized;
+  }
+
+  isAuthenticated() {
+    return (
+      this.#state ===
+      AUTH_STATES.AUTHENTICATED
+    );
+  }
+
+  getState() {
+    return this.#state;
+  }
+
+  getCurrentUser() {
+    return this.#user;
+  }
+
+  getSnapshot() {
+    return Object.freeze({
+      initialized: this.#initialized,
+      state: this.#state,
+
+      authenticated:
+        this.isAuthenticated(),
+
+      busy: this.#busy,
+      user: this.#user,
+    });
+  }
+
+  // ------------------------------------------------
+  // Authentication subscribers
+  // ------------------------------------------------
+
+  /**
+   * Subscribes to authentication state changes.
+   *
+   * Returns an unsubscribe function.
+   */
+
+  subscribe(listener) {
+    if (typeof listener !== 'function') {
+      throw new TypeError(
+        'Authentication listener must be a function.'
+      );
+    }
+
+    this.#subscribers.add(listener);
+
+    this.#notifyListener(
+      listener,
+      this.getSnapshot()
+    );
+
+    return () => {
+      this.#subscribers.delete(listener);
+    };
+  }
+
+  // ------------------------------------------------
+  // Internal state
+  // ------------------------------------------------
+
+  #updateUser(user) {
+    this.#user = user
+      ? Object.freeze({
+          uid: user.uid,
+          email: user.email,
+          emailVerified: user.emailVerified,
+        })
+      : null;
+
+    this.#state = user
+      ? AUTH_STATES.AUTHENTICATED
+      : AUTH_STATES.UNAUTHENTICATED;
+
+    this.#notifySubscribers();
+  }
+
+  #notifySubscribers() {
+    const snapshot = this.getSnapshot();
+
+    this.#subscribers.forEach((listener) => {
+      this.#notifyListener(
+        listener,
+        snapshot
+      );
+    });
+  }
+
+  #notifyListener(listener, snapshot) {
+    try {
+      listener(snapshot);
+
+    } catch (error) {
+      console.error(
+        '[Natural Labs OS] Authentication subscriber error:',
+        error
+      );
+    }
+  }
+
+  #assertInitialized() {
+    if (!this.#initialized) {
+      throw new Error(
+        'auth/service-not-ready'
+      );
+    }
+  }
+
+  // ------------------------------------------------
+  // Development cleanup
+  // ------------------------------------------------
+
+  destroy() {
+    if (this.#unsubscribeAuth) {
+      this.#unsubscribeAuth();
+    }
+
+    this.#subscribers.clear();
+
+    this.#unsubscribeAuth = null;
+    this.#initializationPromise = null;
+
+    this.#auth = null;
+    this.#user = null;
+    this.#busy = false;
+    this.#initialized = false;
+
+    this.#state =
+      AUTH_STATES.INITIALIZING;
+  }
+}
+
+// --------------------------------------------------
+// Shared service instance
+// --------------------------------------------------
+
+export const authService =
+  new AuthService();

@@ -14,3 +14,13 @@
 // 03. Base
 @use "base/reset";
 @use "base/global";
+
+// 04. Motion System
+@use "motion/keyframes";
+@use "motion/animations";
+
+// 05. UI Components
+@use "components/button";
+@use "components/form";
+@use "components/card";
+@use "components/badge";

@@ -4,16 +4,15 @@
  * Enterprise Operations System
  *
  * Application Entry Point
- * @version 0.1.0
  */
 
-// Typography
-import '@fontsource-variable/manrope';
+// --------------------------------------------------
+// Visual dependencies
+// --------------------------------------------------
 
-// Global styles
+import '@fontsource-variable/manrope';
 import './styles/main.scss';
 
-// Font Awesome
 import '@fortawesome/fontawesome-svg-core/styles.css';
 
 import {
@@ -22,268 +21,509 @@ import {
 } from '@fortawesome/fontawesome-svg-core';
 
 import {
-  faCircleCheck,
   faSun,
   faMoon,
   faDesktop,
+  faRightFromBracket,
 } from '@fortawesome/free-solid-svg-icons';
 
+// --------------------------------------------------
 // CORE
+// --------------------------------------------------
+
 import {
   themeManager,
   THEMES,
 } from './core/theme-manager.js';
 
+import {
+  router,
+} from './core/router.js';
+
+import {
+  authGuard,
+} from './core/auth-guard.js';
+
+// --------------------------------------------------
+// Configuration
+// --------------------------------------------------
+
+import {
+  routes,
+  fallbackRoute,
+} from './config/routes.js';
+
+import {
+  getAuthErrorMessage,
+} from './config/auth-config.js';
+
+// --------------------------------------------------
+// Services
+// --------------------------------------------------
+
+import {
+  firebaseService,
+} from './services/firebase-service.js';
+
+import {
+  authService,
+} from './services/auth-service.js';
+
+// --------------------------------------------------
+// Application state
+// --------------------------------------------------
+
 config.autoAddCss = false;
 
-// Initialize CORE services
-themeManager.init();
-
-// Application root
 const app = document.querySelector('#app');
 
-// Temporary Design System validation
-app.innerHTML = `
-  <main style="
-    max-width: 720px;
-    margin: 0 auto;
-    padding: var(--space-6);
-  ">
-    <section style="
-      background: var(--color-surface);
-      padding: var(--space-6);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-md);
-      border: 1px solid var(--color-border);
+let unsubscribeTheme = null;
+let unsubscribeAuth = null;
+let unregisterAuthGuard = null;
+
+let previousUid = null;
+let disposed = false;
+
+// --------------------------------------------------
+// Application bootstrap
+// --------------------------------------------------
+
+async function bootstrap() {
+  try {
+    app.textContent =
+      'Inicializando Natural Labs OS...';
+
+    themeManager.init();
+
+    firebaseService.init();
+
+    await authService.init();
+
+    if (disposed) {
+      return;
+    }
+
+    renderApplication();
+
+    registerThemeControls();
+
+    unregisterAuthGuard =
+      router.beforeEach(authGuard);
+
+    previousUid =
+      authService.getCurrentUser()?.uid || null;
+
+    // init starts the router synchronously before
+    // resolving the initial page asynchronously.
+
+    const initialNavigation = router.init({
+      outlet: app.querySelector('#router-outlet'),
+      routes,
+      fallback: fallbackRoute,
+    });
+
+    registerSessionControls();
+
+    await initialNavigation;
+
+    if (disposed) {
+      return;
+    }
+
+    console.info(
+      '[Natural Labs OS] Application initialized.'
+    );
+
+  } catch (error) {
+    if (disposed) {
+      return;
+    }
+
+    console.error(
+      '[Natural Labs OS] Initialization error:',
+      error
+    );
+
+    cleanup();
+
+    renderInitializationError();
+  }
+}
+
+// --------------------------------------------------
+// Temporary application container
+// --------------------------------------------------
+
+function renderApplication() {
+  app.innerHTML = `
+    <main style="
+      max-width: 640px;
+      margin: 0 auto;
+      padding: var(--space-4);
     ">
 
-      <p style="
-        color: var(--color-text-secondary);
-        font-size: var(--font-size-xs);
-        font-weight: var(--font-weight-bold);
-        letter-spacing: 0.12em;
-        margin-bottom: var(--space-3);
-      ">
-        DESIGN SYSTEM V1.0
-      </p>
-
-      <h1 style="
-        font-size: var(--font-size-3xl);
-        color: var(--color-primary);
-      ">
-        Natural Labs OS
-      </h1>
-
-      <p style="
-        color: var(--color-text-secondary);
-        margin-top: var(--space-2);
-      ">
-        Enterprise Operations System
-      </p>
-
-      <div style="
-        display: flex;
-        gap: var(--space-3);
-        margin: var(--space-6) 0;
-      ">
-        <div style="
-          flex: 1;
-          height: 64px;
-          border-radius: var(--radius-md);
-          background: var(--brand-primary);
-        "></div>
-
-        <div style="
-          flex: 1;
-          height: 64px;
-          border-radius: var(--radius-md);
-          background: var(--brand-accent);
-        "></div>
-
-        <div style="
-          flex: 1;
-          height: 64px;
-          border-radius: var(--radius-md);
-          background: var(--brand-neutral);
-        "></div>
-      </div>
-
-      <p style="
-        color: var(--color-success);
-        font-size: var(--font-size-sm);
-      ">
-        ${icon(faCircleCheck).html.join('')}
-        Theme Manager inicializado correctamente.
-      </p>
-
-      <div style="
-        margin-top: var(--space-8);
-        padding-top: var(--space-6);
-        border-top: 1px solid var(--color-border);
+      <section style="
+        display: grid;
+        gap: var(--space-6);
+        padding: var(--space-6);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-md);
       ">
 
-        <h2 style="
-          font-size: var(--font-size-lg);
-          margin-bottom: var(--space-2);
-        ">
-          Apariencia
-        </h2>
+        <header>
 
-        <p style="
-          font-size: var(--font-size-sm);
-          color: var(--color-text-secondary);
-          margin-bottom: var(--space-4);
-        ">
-          Personaliza la apariencia de tu espacio de trabajo.
-        </p>
-
-        <div
-          role="group"
-          aria-label="Tema de apariencia"
-          style="
-            display: grid;
-            grid-template-columns:
-              repeat(auto-fit, minmax(100px, 1fr));
-            gap: var(--space-2);
-          "
-        >
-          <button
-            type="button"
-            data-theme-option="light"
-          >
-            ${icon(faSun).html.join('')}
-            Claro
-          </button>
-
-          <button
-            type="button"
-            data-theme-option="dark"
-          >
-            ${icon(faMoon).html.join('')}
-            Oscuro
-          </button>
-
-          <button
-            type="button"
-            data-theme-option="system"
-          >
-            ${icon(faDesktop).html.join('')}
-            Sistema
-          </button>
-        </div>
-
-        <p
-          id="theme-status"
-          role="status"
-          style="
-            margin-top: var(--space-4);
+          <p style="
             color: var(--color-text-muted);
             font-size: var(--font-size-xs);
-          "
-        ></p>
+            font-weight: var(--font-weight-bold);
+          ">
+            APPLICATION CORE
+          </p>
 
-      </div>
-    </section>
-  </main>
-`;
+          <h2 style="
+            color: var(--color-primary);
+            font-size: var(--font-size-3xl);
+          ">
+            Natural Labs OS
+          </h2>
 
-// Theme controls
-const themeButtons = app.querySelectorAll(
-  '[data-theme-option]'
-);
+          <p style="
+            color: var(--color-text-secondary);
+          ">
+            Authentication Module
+          </p>
 
-const themeStatus = app.querySelector('#theme-status');
+        </header>
 
-const themeLabels = {
-  [THEMES.LIGHT]: 'Claro',
-  [THEMES.DARK]: 'Oscuro',
-  [THEMES.SYSTEM]: 'Sistema',
-};
+        <!-- Temporary authenticated controls -->
 
-/**
- * Updates the temporary theme selection interface.
- */
-function updateThemeControls() {
-  const preference = themeManager.getPreference();
-  const resolvedTheme = themeManager.getResolvedTheme();
+        <section id="session-controls" hidden>
 
-  themeButtons.forEach((button) => {
-    const isActive =
-      button.dataset.themeOption === preference;
+          <div style="
+            display: grid;
+            gap: var(--space-3);
+          ">
 
-    button.setAttribute(
-      'aria-pressed',
-      String(isActive)
-    );
+            <p
+              id="auth-state"
+              role="status"
+              style="
+                color: var(--color-success);
+                font-size: var(--font-size-sm);
+              "
+            ></p>
 
-    button.style.cssText = `
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-2);
-      min-height: 44px;
-      padding: var(--space-3);
-      border-radius: var(--radius-md);
-      font-size: var(--font-size-sm);
-      font-weight: var(--font-weight-semibold);
+            <nav
+              aria-label="Navegación de prueba"
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                gap: var(--space-2);
+              "
+            >
 
-      border: 1px solid ${
-        isActive
-          ? 'var(--color-action)'
-          : 'var(--color-border)'
-      };
+              <a
+                href="/home"
+                data-link
+                class="btn btn--secondary"
+              >
+                Inicio
+              </a>
 
-      background: ${
-        isActive
-          ? 'var(--color-action)'
-          : 'var(--color-surface-secondary)'
-      };
+              <a
+                href="/demo"
+                data-link
+                class="btn btn--secondary"
+              >
+                Ruta privada
+              </a>
 
-      color: ${
-        isActive
-          ? 'var(--color-action-text)'
-          : 'var(--color-text)'
-      };
+              <a
+                href="/demo/123"
+                data-link
+                class="btn btn--secondary"
+              >
+                Ruta dinámica
+              </a>
 
-      transition:
-        background-color var(--duration-normal)
-          var(--ease-standard),
-        color var(--duration-normal)
-          var(--ease-standard),
-        border-color var(--duration-normal)
-          var(--ease-standard);
-    `;
-  });
+            </nav>
 
-  themeStatus.textContent =
-    `Preferencia: ${themeLabels[preference]} · ` +
-    `Tema activo: ${themeLabels[resolvedTheme]}`;
+          </div>
+
+        </section>
+
+        <!-- Router outlet -->
+
+        <div id="router-outlet"></div>
+
+        <!-- Logout -->
+
+        <section id="logout-panel" hidden>
+
+          <button
+            id="logout-button"
+            class="btn btn--outline btn--block"
+            type="button"
+          >
+            ${icon(faRightFromBracket).html.join('')}
+            Cerrar sesión
+          </button>
+
+          <p
+            id="session-error"
+            class="form-field__error"
+            role="alert"
+          ></p>
+
+        </section>
+
+        <!-- Theme controls -->
+
+        <section style="
+          padding-top: var(--space-4);
+          border-top: 1px solid var(--color-border);
+        ">
+
+          <h2>Apariencia</h2>
+
+          <div
+            role="group"
+            aria-label="Tema de apariencia"
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: var(--space-2);
+              margin-top: var(--space-3);
+            "
+          >
+
+            <button
+              class="btn btn--secondary"
+              type="button"
+              data-theme-option="${THEMES.LIGHT}"
+            >
+              ${icon(faSun).html.join('')}
+              Claro
+            </button>
+
+            <button
+              class="btn btn--secondary"
+              type="button"
+              data-theme-option="${THEMES.DARK}"
+            >
+              ${icon(faMoon).html.join('')}
+              Oscuro
+            </button>
+
+            <button
+              class="btn btn--secondary"
+              type="button"
+              data-theme-option="${THEMES.SYSTEM}"
+            >
+              ${icon(faDesktop).html.join('')}
+              Sistema
+            </button>
+
+          </div>
+
+        </section>
+
+      </section>
+
+    </main>
+  `;
 }
 
-// Register theme controls
-themeButtons.forEach((button) => {
-  button.addEventListener('click', () => {
-    themeManager.setTheme(
-      button.dataset.themeOption
-    );
+// --------------------------------------------------
+// Session synchronization
+// --------------------------------------------------
+
+function registerSessionControls() {
+  const sessionControls =
+    app.querySelector('#session-controls');
+
+  const logoutPanel =
+    app.querySelector('#logout-panel');
+
+  const logoutButton =
+    app.querySelector('#logout-button');
+
+  const stateElement =
+    app.querySelector('#auth-state');
+
+  const errorElement =
+    app.querySelector('#session-error');
+
+  function updateSession(snapshot) {
+    const authenticated =
+      snapshot.authenticated;
+
+    const currentUid =
+      snapshot.user?.uid || null;
+
+    const identityChanged =
+      previousUid !== currentUid;
+
+    previousUid = currentUid;
+
+    sessionControls.hidden = !authenticated;
+    logoutPanel.hidden = !authenticated;
+
+    logoutButton.disabled = snapshot.busy;
+
+    stateElement.textContent =
+      snapshot.state;
+
+    if (identityChanged) {
+      errorElement.textContent = '';
+
+      void router.replace(
+        authenticated ? '/home' : '/'
+      );
+    }
+  }
+
+  logoutButton.addEventListener(
+    'click',
+    async () => {
+      errorElement.textContent = '';
+
+      try {
+        await authService.signOut();
+
+      } catch (error) {
+        if (!disposed) {
+          errorElement.textContent =
+            getAuthErrorMessage(error);
+        }
+      }
+    }
+  );
+
+  unsubscribeAuth =
+    authService.subscribe(updateSession);
+}
+
+// --------------------------------------------------
+// Theme controls
+// --------------------------------------------------
+
+function registerThemeControls() {
+  const buttons = app.querySelectorAll(
+    '[data-theme-option]'
+  );
+
+  function updateThemeControls() {
+    const preference =
+      themeManager.getPreference();
+
+    buttons.forEach((button) => {
+      const isActive =
+        button.dataset.themeOption === preference;
+
+      button.classList.toggle(
+        'btn--accent',
+        isActive
+      );
+
+      button.classList.toggle(
+        'btn--secondary',
+        !isActive
+      );
+
+      button.setAttribute(
+        'aria-pressed',
+        String(isActive)
+      );
+    });
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      themeManager.setTheme(
+        button.dataset.themeOption
+      );
+    });
   });
-});
 
-// Subscribe to future theme changes
-const unsubscribeTheme =
-  themeManager.subscribe(updateThemeControls);
+  unsubscribeTheme =
+    themeManager.subscribe(updateThemeControls);
 
-// Initial render
-updateThemeControls();
+  updateThemeControls();
+}
 
+// --------------------------------------------------
+// Initialization error
+// --------------------------------------------------
+
+function renderInitializationError() {
+  app.innerHTML = `
+    <main style="
+      max-width: 600px;
+      margin: 0 auto;
+      padding: var(--space-6);
+    ">
+
+      <h1 style="color: var(--color-danger)">
+        Error de inicialización
+      </h1>
+
+      <p style="margin-top: var(--space-3)">
+        No se pudo iniciar Natural Labs OS.
+      </p>
+
+      <button
+        id="retry-initialization"
+        class="btn btn--primary"
+        type="button"
+        style="margin-top: var(--space-5)"
+      >
+        Reintentar
+      </button>
+
+    </main>
+  `;
+
+  app.querySelector('#retry-initialization')
+    .addEventListener('click', () => {
+      window.location.reload();
+    });
+}
+
+// --------------------------------------------------
+// Application cleanup
+// --------------------------------------------------
+
+function cleanup() {
+  unsubscribeAuth?.();
+  unsubscribeTheme?.();
+  unregisterAuthGuard?.();
+
+  unsubscribeAuth = null;
+  unsubscribeTheme = null;
+  unregisterAuthGuard = null;
+
+  router.destroy();
+  authService.destroy();
+  themeManager.destroy();
+}
+
+// --------------------------------------------------
 // Development cleanup
+// --------------------------------------------------
+
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
-    unsubscribeTheme();
-    themeManager.destroy();
+    disposed = true;
+
+    cleanup();
   });
 }
 
-console.info('[Natural Labs OS] Application initialized.');
-console.info('[Natural Labs OS] Design System loaded.');
-console.info('[Natural Labs OS] Theme Manager initialized.');
+// --------------------------------------------------
+// Start application
+// --------------------------------------------------
+
+void bootstrap();

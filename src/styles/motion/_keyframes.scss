@@ -1,0 +1,144 @@
+
+// ==================================================
+// NATURAL LABS OS
+// Motion System — Keyframes
+// ==================================================
+
+// --------------------------------------------------
+// Fade
+// --------------------------------------------------
+
+@keyframes nlos-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nlos-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+// --------------------------------------------------
+// Vertical movement
+// --------------------------------------------------
+
+@keyframes nlos-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nlos-fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// --------------------------------------------------
+// Horizontal movement
+// --------------------------------------------------
+
+@keyframes nlos-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes nlos-slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+// --------------------------------------------------
+// Scale
+// --------------------------------------------------
+
+@keyframes nlos-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes nlos-scale-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+// --------------------------------------------------
+// Loading
+// --------------------------------------------------
+
+@keyframes nlos-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nlos-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes nlos-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}

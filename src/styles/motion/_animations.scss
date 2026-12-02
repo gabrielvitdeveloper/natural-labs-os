@@ -1,0 +1,250 @@
+
+// ==================================================
+// NATURAL LABS OS
+// Motion System — Animation Utilities
+// ==================================================
+
+// --------------------------------------------------
+// Motion tokens
+// --------------------------------------------------
+
+:root {
+  --motion-distance-sm: 4px;
+  --motion-distance-md: 8px;
+  --motion-stagger: 50ms;
+  --motion-spin-duration: 1000ms;
+  --motion-shimmer-duration: 1600ms;
+  --motion-pulse-duration: 1800ms;
+}
+
+// --------------------------------------------------
+// Entrance animations
+// --------------------------------------------------
+
+.animate-fade-in {
+  animation:
+    nlos-fade-in
+    var(--duration-normal)
+    var(--ease-enter)
+    both;
+}
+
+.animate-fade-up {
+  animation:
+    nlos-fade-up
+    var(--duration-slow)
+    var(--ease-enter)
+    both;
+}
+
+.animate-fade-down {
+  animation:
+    nlos-fade-down
+    var(--duration-normal)
+    var(--ease-enter)
+    both;
+}
+
+.animate-slide-left {
+  animation:
+    nlos-slide-left
+    var(--duration-slow)
+    var(--ease-enter)
+    both;
+}
+
+.animate-slide-right {
+  animation:
+    nlos-slide-right
+    var(--duration-slow)
+    var(--ease-enter)
+    both;
+}
+
+.animate-scale-in {
+  animation:
+    nlos-scale-in
+    var(--duration-normal)
+    var(--ease-enter)
+    both;
+}
+
+// --------------------------------------------------
+// Exit animations
+// --------------------------------------------------
+
+.animate-fade-out {
+  animation:
+    nlos-fade-out
+    var(--duration-fast)
+    var(--ease-exit)
+    both;
+}
+
+.animate-scale-out {
+  animation:
+    nlos-scale-out
+    var(--duration-fast)
+    var(--ease-exit)
+    both;
+}
+
+// --------------------------------------------------
+// Staggered entrances
+// --------------------------------------------------
+
+.animate-stagger > * {
+  animation:
+    nlos-fade-up
+    var(--duration-slow)
+    var(--ease-enter)
+    both;
+}
+
+@for $index from 1 through 8 {
+  .animate-stagger > :nth-child(#{$index}) {
+    animation-delay:
+      calc(
+        #{$index - 1} * var(--motion-stagger)
+      );
+  }
+}
+
+.animate-stagger > :nth-child(n + 9) {
+  animation-delay:
+    calc(7 * var(--motion-stagger));
+}
+
+// --------------------------------------------------
+// Interactive transitions
+// --------------------------------------------------
+
+.transition-colors {
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.transition-surface {
+  transition:
+    background-color var(--duration-normal) var(--ease-standard),
+    border-color var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard);
+}
+
+// --------------------------------------------------
+// Hover elevation
+// --------------------------------------------------
+
+.hover-lift {
+  transition:
+    transform var(--duration-normal) var(--ease-enter),
+    box-shadow var(--duration-normal) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift:hover {
+    transform:
+      translateY(calc(-1 * var(--motion-distance-sm)));
+
+    box-shadow: var(--shadow-md);
+  }
+}
+
+// --------------------------------------------------
+// Press feedback
+// --------------------------------------------------
+
+.press-effect {
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.press-effect:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.98);
+}
+
+// --------------------------------------------------
+// Loading animations
+// --------------------------------------------------
+
+.animate-spin {
+  animation:
+    nlos-spin
+    var(--motion-spin-duration)
+    linear
+    infinite;
+}
+
+.animate-pulse {
+  animation:
+    nlos-pulse
+    var(--motion-pulse-duration)
+    var(--ease-standard)
+    infinite;
+}
+
+// --------------------------------------------------
+// Skeleton loading
+// --------------------------------------------------
+
+.skeleton {
+  display: block;
+
+  background: linear-gradient(
+    100deg,
+    var(--color-surface-secondary) 25%,
+    var(--color-surface-hover) 50%,
+    var(--color-surface-secondary) 75%
+  );
+
+  background-size: 200% 100%;
+
+  border-radius: var(--radius-sm);
+
+  animation:
+    nlos-shimmer
+    var(--motion-shimmer-duration)
+    linear
+    infinite;
+}
+
+.skeleton-text {
+  min-height: 0.875rem;
+}
+
+.skeleton-title {
+  min-height: 1.5rem;
+}
+
+.skeleton-avatar {
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+}
+
+// --------------------------------------------------
+// Accessibility
+// --------------------------------------------------
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-stagger > * {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .hover-lift:hover,
+  .press-effect:active {
+    transform: none;
+  }
+
+  .animate-spin,
+  .animate-pulse,
+  .skeleton {
+    animation: none;
+  }
+}

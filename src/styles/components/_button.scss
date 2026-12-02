@@ -1,0 +1,222 @@
+
+// ==================================================
+// NATURAL LABS OS
+// UI Components — Button
+// ==================================================
+
+.btn {
+  --btn-background: var(--color-primary);
+  --btn-background-hover: var(--color-primary-hover);
+  --btn-background-active: var(--color-primary-active);
+  --btn-text: var(--color-text-inverse);
+  --btn-border: transparent;
+
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+
+  min-height: 44px;
+  padding: var(--space-3) var(--space-5);
+
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius-md);
+
+  background-color: var(--btn-background);
+  color: var(--btn-text);
+
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+
+  text-decoration: none;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+
+  cursor: pointer;
+  user-select: none;
+
+  -webkit-tap-highlight-color: transparent;
+
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-enter),
+    transform var(--duration-fast) var(--ease-standard);
+
+  // ------------------------------------------------
+  // Interaction states
+  // ------------------------------------------------
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--btn-background-hover);
+    }
+  }
+
+  &:active:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--btn-background-active);
+    transform: scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  // ------------------------------------------------
+  // Variants
+  // ------------------------------------------------
+
+  &--primary {
+    --btn-background: var(--color-primary);
+    --btn-background-hover: var(--color-primary-hover);
+    --btn-background-active: var(--color-primary-active);
+    --btn-text: var(--color-text-inverse);
+  }
+
+  &--accent {
+    --btn-background: var(--color-action);
+    --btn-background-hover: var(--color-action-hover);
+    --btn-background-active: var(--color-action-active);
+    --btn-text: var(--color-action-text);
+  }
+
+  &--secondary {
+    --btn-background: var(--color-surface-secondary);
+    --btn-background-hover: var(--color-surface-hover);
+    --btn-background-active: var(--color-surface-active);
+    --btn-text: var(--color-text);
+    --btn-border: var(--color-border);
+  }
+
+  &--outline {
+    --btn-background: transparent;
+    --btn-background-hover: var(--color-surface-hover);
+    --btn-background-active: var(--color-surface-active);
+    --btn-text: var(--color-primary);
+    --btn-border: var(--color-primary);
+  }
+
+  &--ghost {
+    --btn-background: transparent;
+    --btn-background-hover: var(--color-surface-hover);
+    --btn-background-active: var(--color-surface-active);
+    --btn-text: var(--color-text-secondary);
+  }
+
+  &--danger {
+    --btn-background: var(--color-danger);
+    --btn-background-hover: var(--color-danger-hover);
+    --btn-background-active: var(--color-danger-active);
+    --btn-text: var(--color-text-inverse);
+  }
+
+  // ------------------------------------------------
+  // Sizes
+  // ------------------------------------------------
+
+  &--sm {
+    min-height: 36px;
+    padding: var(--space-2) var(--space-3);
+
+    font-size: var(--font-size-xs);
+    border-radius: var(--radius-sm);
+  }
+
+  &--md {
+    min-height: 44px;
+  }
+
+  &--lg {
+    min-height: 52px;
+    padding: var(--space-4) var(--space-6);
+
+    font-size: var(--font-size-md);
+  }
+
+  // ------------------------------------------------
+  // Layout modifiers
+  // ------------------------------------------------
+
+  &--block {
+    display: flex;
+    width: 100%;
+  }
+
+  &--icon {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+  }
+
+  &--icon.btn--sm {
+    width: 36px;
+    min-width: 36px;
+  }
+
+  &--icon.btn--lg {
+    width: 52px;
+    min-width: 52px;
+  }
+
+  // ------------------------------------------------
+  // Elements
+  // ------------------------------------------------
+
+  &__icon,
+  &__spinner {
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  &__icon {
+    display: inline-flex;
+  }
+
+  &__spinner {
+    display: none;
+  }
+
+  // ------------------------------------------------
+  // Loading state
+  // ------------------------------------------------
+
+  &--loading {
+    cursor: progress;
+    opacity: 0.75;
+
+    .btn__spinner {
+      display: inline-flex;
+    }
+
+    .btn__icon {
+      display: none;
+    }
+  }
+}
+
+// --------------------------------------------------
+// Accessibility
+// --------------------------------------------------
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active {
+    transform: none;
+  }
+}

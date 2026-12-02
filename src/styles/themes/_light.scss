@@ -10,6 +10,9 @@
 
   // Brand
   --color-primary: var(--brand-primary);
+  --color-primary-hover: #004633;
+  --color-primary-active: #003b2b;
+
   --color-accent: var(--brand-accent);
 
   // Backgrounds
@@ -17,6 +20,7 @@
   --color-surface: #ffffff;
   --color-surface-secondary: #f5f7f6;
   --color-surface-hover: #e4ebe7;
+  --color-surface-active: #d6e0dc;
 
   // Text
   --color-text: #142820;
@@ -31,7 +35,11 @@
   // Semantic colors
   --color-success: #15803d;
   --color-warning: #a16207;
+
   --color-danger: #b91c1c;
+  --color-danger-hover: #991b1b;
+  --color-danger-active: #7f1d1d;
+
   --color-info: #1d4ed8;
 
   // Semantic backgrounds
@@ -49,15 +57,16 @@
   // Actions
   --color-action: #d1f843;
   --color-action-hover: #c2e83b;
+  --color-action-active: #b4d633;
   --color-action-text: #005840;
+
   --color-focus: #005840;
 
   // Shadows
-  --shadow-sm: 0 2px 6px rgb(0 40 24 / 5%);
-  --shadow-md: 0 8px 24px rgb(0 40 24 / 8%);
-  --shadow-lg: 0 16px 48px rgb(0 40 24 / 12%);
+  --shadow-sm: 0 2px 6px rgba(0, 40, 24, 0.05);
+  --shadow-md: 0 8px 24px rgba(0, 40, 24, 0.08);
+  --shadow-lg: 0 16px 48px rgba(0, 40, 24, 0.12);
 
   // Overlay
-  --color-overlay: rgb(0 20 12 / 40%);
-  --color-test:red;
+  --color-overlay: rgba(0, 20, 12, 0.4);
 }
