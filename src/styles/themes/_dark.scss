@@ -1,0 +1,61 @@
+
+// ==================================================
+// NATURAL LABS OS
+// Design System — Dark Theme
+// ==================================================
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  // Brand
+  --color-primary: #72c8a6;
+  --color-accent: var(--brand-accent);
+
+  // Backgrounds
+  --color-background: #0d1b16;
+  --color-surface: #142820;
+  --color-surface-secondary: #1b352b;
+  --color-surface-hover: #254438;
+
+  // Text
+  --color-text: #ecf0ef;
+  --color-text-secondary: #b4cbc2;
+  --color-text-muted: #93aca1;
+  --color-text-inverse: #142820;
+
+  // Borders
+  --color-border: #29483b;
+  --color-border-strong: #708c80;
+
+  // Semantic colors
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-info: #60a5fa;
+
+  // Semantic backgrounds
+  --color-success-soft: #123c26;
+  --color-warning-soft: #403417;
+  --color-danger-soft: #452323;
+  --color-info-soft: #172f4c;
+
+  // Navigation
+  --color-navigation: #102b21;
+  --color-navigation-text: #ecf0ef;
+  --color-navigation-active: #d1f843;
+  --color-navigation-active-text: #005840;
+
+  // Actions
+  --color-action: #d1f843;
+  --color-action-hover: #dfff70;
+  --color-action-text: #005840;
+  --color-focus: #d1f843;
+
+  // Shadows
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 15%);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 25%);
+  --shadow-lg: 0 16px 48px rgb(0 0 0 / 35%);
+
+  // Overlay
+  --color-overlay: rgb(0 0 0 / 60%);
+}

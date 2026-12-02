@@ -1,0 +1,16 @@
+
+// ==================================================
+// NATURAL LABS OS
+// Main Stylesheet
+// ==================================================
+
+// 01. Design Tokens
+@use "abstracts/tokens";
+
+// 02. Themes
+@use "themes/ligth";
+@use "themes/dark";
+
+// 03. Base
+@use "base/reset";
+@use "base/global";
